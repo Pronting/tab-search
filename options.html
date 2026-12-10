@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/options.css">
+  <title>tab-search 设置</title>
+</head>
+<body>
+  <main class="options-panel">
+    <header class="options-header">
+      <img src="images/icon-48.png" width="36" height="36" alt="">
+      <h1>搜索设置</h1>
+    </header>
+    <div class="setting-row">
+      <label class="setting-label" for="theme-choice">界面主题</label>
+      <select id="theme-choice" disabled>
+        <option value="dark">深色</option>
+        <option value="light">浅色</option>
+      </select>
+    </div>
+    <label class="setting-row">
+      <span>
+        <span class="setting-label" id="pinyin-label">拼音搜索</span>
+        <span id="pinyin-description">用全拼或首字母查找中文书签</span>
+      </span>
+      <input id="pinyin-enabled" type="checkbox" role="switch" disabled checked
+        aria-labelledby="pinyin-label" aria-describedby="pinyin-description">
+    </label>
+    <div class="setting-row">
+      <label class="setting-label" for="popup-font-size">弹窗字号</label>
+      <div class="size-control">
+        <input id="popup-font-size" type="number" min="12" max="32" step="1" value="16" required disabled
+          aria-describedby="font-size-unit">
+        <span id="font-size-unit">px</span>
+      </div>
+    </div>
+    <section aria-labelledby="folders-heading">
+      <div class="folder-heading">
+        <h2 id="folders-heading">屏蔽书签文件夹</h2>
+        <p>点击箭头展开目录。勾选文件夹会屏蔽该文件夹及其子文件夹中的书签。</p>
+      </div>
+      <div id="folders" aria-busy="true"></div>
+    </section>
+    <p id="save-status" role="status">正在读取书签文件夹…</p>
+  </main>
+  <script type="module" src="js/options.js"></script>
+</body>
+</html>

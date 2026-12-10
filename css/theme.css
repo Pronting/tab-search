@@ -1,0 +1,39 @@
+:root {
+  color-scheme: dark;
+  font: 14px/1.45 system-ui, "Microsoft YaHei", sans-serif;
+  --page: #202124;
+  --surface: #292a2d;
+  --field: #202124;
+  --field-active: #222326;
+  --field-edge: #55585e;
+  --divider: #3c4043;
+  --text: #e8eaed;
+  --muted: #adb3bd;
+  --accent: #9abdfa;
+  --hover: #35373c;
+  --selected: #364255;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f4f5f7;
+  --surface: #fff;
+  --field: #f0f2f4;
+  --field-active: #f6f8fa;
+  --field-edge: #c3c9d0;
+  --divider: #e3e6ea;
+  --text: #202124;
+  --muted: #5d636c;
+  --accent: #1967d2;
+  --hover: #f0f3f7;
+  --selected: #e8f0fe;
+}
+
+html { color: var(--text); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] { display: none !important; }

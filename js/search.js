@@ -1,0 +1,56 @@
+import { pinyin as toPinyin } from '../node_modules/pinyin-pro/dist/esm/index.mjs';
+
+function titleScore(title, query) {
+  const normalized = title.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (normalized === query) return 1000;
+  const position = normalized.indexOf(query);
+  if (position === -1) return 0;
+  const coverage = query.length / normalized.length;
+  return (position === 0 ? 240 : 160) + 40 * coverage;
+}
+
+function pinyinScore(title, query) {
+  if (!/\p{Script=Han}/u.test(title)) return 0;
+  const syllables = toPinyin(title.toLowerCase(), { toneType: 'none', type: 'array' });
+  const full = syllables.join('').replace(/\s+/g, '');
+  if (full === query) return 100;
+  if (full.includes(query)) return 80;
+  const initials = syllables.map(part => part[0] || '').join('').replace(/\s+/g, '');
+  if (initials === query) return 60;
+  return initials.includes(query) ? 40 : 0;
+}
+
+function urlScore(url, query) {
+  const normalized = url.toLowerCase();
+  if (normalized === query) return 400;
+  return normalized.includes(query) ? 8 : 0;
+}
+
+export const BookmarkSearch = {
+  async tree() {
+    return chrome.bookmarks.getTree();
+  },
+  async find(query) {
+    const term = query.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!term) return [];
+    const pinyinTerm = term.replace(/ /g, '');
+    const [tree, settings] = await Promise.all([
+      this.tree(), chrome.storage.local.get({ excludedFolders: [], pinyinEnabled: true })
+    ]);
+    const excluded = new Set(settings.excludedFolders);
+    const results = [];
+    function visit(node) {
+      if (excluded.has(node.id)) return;
+      if (node.url) {
+        const title = node.title || node.url;
+        const textScore = titleScore(title, term) || (settings.pinyinEnabled ? pinyinScore(title, pinyinTerm) : 0);
+        const score = textScore + urlScore(node.url, term);
+        if (score > 0) results.push({ title, url: node.url, score });
+      } else if (node.children) {
+        node.children.forEach(visit);
+      }
+    }
+    tree.forEach(visit);
+    return results.sort((first, second) => second.score - first.score).map(({ title, url }) => ({ title, url }));
+  }
+};

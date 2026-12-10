@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/popup.css">
+  <title>tab-search</title>
+</head>
+<body>
+  <main>
+    <div class="search-header">
+      <div class="search-bar">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="pattern" type="search" autofocus autocomplete="off" spellcheck="false"
+          aria-label="搜索书签" placeholder="随处可达">
+        <button id="clear-search" type="button" aria-label="清除搜索" hidden></button>
+      </div>
+    </div>
+    <section id="results" aria-label="搜索结果" aria-live="polite" hidden></section>
+  </main>
+  <script type="module" src="js/popup.js"></script>
+</body>
+</html>
