@@ -56,6 +56,11 @@ let context;
     await chrome.bookmarks.create({ title: 'Langchain + rag 全流程', url: 'https://example.com/sd-features' });
     await chrome.bookmarks.create({ title: 'Hello World', url: 'https://example.com/welcome' });
     await chrome.bookmarks.create({ title: '服务指南', url: 'https://example.com/help/hello-world' });
+    await chrome.bookmarks.create({
+      title: '项目文档',
+      url: 'https://docs.example.net/unique-route?mode=preview#setup'
+    });
+    await chrome.bookmarks.create({ title: '', url: 'https://empty.example.net/hidden-bookmark' });
     for (const [index, title] of [
       'opc-dashboard-test',
       'opc-dashboard-dev',
@@ -117,14 +122,14 @@ let context;
   const resultLinks = page.locator('#results a');
   const resultTitles = resultLinks.locator('.result-title');
   await resultLinks.getByText('Hello World', { exact: true }).waitFor();
-  assert.deepEqual((await resultTitles.allTextContents()).sort(), ['Hello World', '服务指南']);
+  assert.deepEqual(await resultTitles.allTextContents(), ['Hello World']);
   await search.fill('sdf');
   await page.getByText('没有找到书签。').waitFor();
   assert.equal(await resultLinks.count(), 0);
   await search.fill('opc-test');
   await page.getByRole('link', { name: 'OPC-TEST', exact: true }).waitFor();
   assert.deepEqual(await resultTitles.allTextContents(), [
-    'OPC-TEST', 'opc-test 发布记录', '开发环境 opc-test', '运维入口', 'opc-dashboard-test'
+    'OPC-TEST', 'opc-test 发布记录', '开发环境 opc-test', 'opc-dashboard-test'
   ]);
   await search.fill('opc test');
   await page.getByRole('link', { name: 'opc-dashboard-test', exact: true }).waitFor();
@@ -147,6 +152,43 @@ let context;
   await worker.evaluate(() => chrome.runtime.openOptionsPage());
   const options = await optionsOpened;
   await options.getByRole('heading', { name: '屏蔽书签文件夹' }).waitFor();
+  const urlSearch = options.getByRole('switch', { name: '网址搜索' });
+  const urlScope = options.getByRole('combobox', { name: '检索范围' });
+  const projectBookmark = page.getByRole('link', { name: '项目文档', exact: true });
+  const noResults = page.getByText('没有找到书签。');
+  await options.locator('#url-search-enabled:enabled').waitFor();
+  assert.equal(await urlSearch.isChecked(), false);
+  assert.equal(await urlScope.isVisible(), false);
+  const untitledMatches = await page.evaluate(async () => {
+    const { BookmarkSearch } = await import('./js/search.js');
+    return BookmarkSearch.find('hidden-bookmark');
+  });
+  assert.deepEqual(untitledMatches, []);
+  await search.fill('unique-route');
+  await noResults.waitFor();
+  await urlSearch.check();
+  assert.equal(await urlScope.inputValue(), 'domain');
+  await search.fill('docs.example.net');
+  await projectBookmark.waitFor();
+  await search.fill('unique-route');
+  await noResults.waitFor();
+  await urlScope.selectOption('domain-uri');
+  await projectBookmark.waitFor();
+  const uriMatches = await page.evaluate(async () => {
+    const { BookmarkSearch } = await import('./js/search.js');
+    const queries = ['mode=preview', '#setup', 'https://docs.example.net/unique-route?mode=preview#setup'];
+    return Promise.all(queries.map(async query => (await BookmarkSearch.find(query))[0]?.title));
+  });
+  assert.deepEqual(uriMatches, ['项目文档', '项目文档', '项目文档']);
+  await options.reload();
+  await options.locator('#url-search-enabled:enabled').waitFor();
+  assert.equal(await urlSearch.isChecked(), true);
+  assert.equal(await urlScope.inputValue(), 'domain-uri');
+  await urlSearch.uncheck();
+  await noResults.waitFor();
+  assert.equal(await urlScope.isVisible(), false);
+  await search.fill('项目文档');
+  await projectBookmark.waitFor();
   const theme = options.getByRole('combobox', { name: '界面主题' });
   assert.equal(await theme.inputValue(), 'dark');
   await theme.selectOption('light');

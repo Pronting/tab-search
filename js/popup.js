@@ -1,5 +1,6 @@
 import './theme.js';
 import { BookmarkSearch } from './search.js';
+import { searchDefaults } from './search-settings.js';
 
 const input = document.querySelector('#pattern');
 const results = document.querySelector('#results');
@@ -92,7 +93,7 @@ results.addEventListener('keydown', event => {
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== 'local') return;
   if (changes.popupFontSize) applyFontSize(changes.popupFontSize.newValue);
-  if (changes.excludedFolders || changes.pinyinEnabled) renderResults();
+  if (Object.keys(searchDefaults).some(key => key in changes)) renderResults();
 });
 
 const { popupFontSize } = await chrome.storage.local.get('popupFontSize');
