@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "tab-search",
-  "version": "4.0.0",
+  "version": "1.0.0",
   "description": "搜索书签，支持拼音和文件夹屏蔽。",
   "icons": {
     "16": "images/icon-16.png",
