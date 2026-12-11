@@ -61,6 +61,16 @@ let context;
       url: 'https://docs.example.net/unique-route?mode=preview#setup'
     });
     await chrome.bookmarks.create({ title: '', url: 'https://empty.example.net/hidden-bookmark' });
+    for (const [title, url] of [
+      ['网上共青团·智慧团建', 'https://zhtj.youth.cn/zhtj/'],
+      ['知乎精选', 'https://news.example.net/selected'],
+      ['镜像站资料', 'https://myzhihu.com/guide'],
+      ['开发札记', 'https://www.zhihu.com/question/1'],
+      ['专栏文章', 'https://zhuanlan.zhihu.com/p/2'],
+      ['zhihu', 'https://title.example.net/']
+    ]) {
+      await chrome.bookmarks.create({ title, url });
+    }
     for (const [index, title] of [
       'opc-dashboard-test',
       'opc-dashboard-dev',
@@ -187,6 +197,25 @@ let context;
   await urlSearch.uncheck();
   await noResults.waitFor();
   assert.equal(await urlScope.isVisible(), false);
+  await search.fill('zhihu');
+  await page.getByRole('link', { name: '网上共青团·智慧团建' }).waitFor();
+  assert.deepEqual(await resultTitles.allTextContents(), ['zhihu', '知乎精选', '网上共青团·智慧团建']);
+  const midSyllableMatches = await page.evaluate(async () => {
+    const { BookmarkSearch } = await import('./js/search.js');
+    return (await BookmarkSearch.find('hihu')).map(item => item.title);
+  });
+  assert.deepEqual(midSyllableMatches, ['zhihu']);
+
+  await urlSearch.check();
+  await urlScope.selectOption('domain');
+  await page.getByRole('link', { name: '开发札记' }).waitFor();
+  assert.deepEqual(await resultTitles.allTextContents(), [
+    'zhihu', '开发札记', '专栏文章', '知乎精选', '网上共青团·智慧团建', '镜像站资料'
+  ]);
+  await search.fill('zhihu.com');
+  await page.getByRole('link', { name: '开发札记' }).waitFor();
+  assert.deepEqual(await resultTitles.allTextContents(), ['开发札记', '专栏文章', '镜像站资料']);
+  await urlSearch.uncheck();
   await search.fill('项目文档');
   await projectBookmark.waitFor();
   const theme = options.getByRole('combobox', { name: '界面主题' });
