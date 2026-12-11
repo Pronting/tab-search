@@ -1,0 +1,51 @@
+name: Bug 反馈
+description: 报告插件异常，提供复现步骤和使用环境。
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 写出触发问题的操作、输入内容和相关设置。
+      placeholder: |
+        1. 打开……
+        2. 输入……
+        3. 查看……
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: 实际结果
+      description: 描述出现的问题。如果页面显示了错误信息，请一并填写。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 期望结果
+      description: 说明在相同操作下，插件应该如何表现。
+    validations:
+      required: true
+
+  - type: input
+    id: extension-version
+    attributes:
+      label: 插件版本
+      description: 可在 Chrome 扩展管理页查看。
+      placeholder: "例如 1.0.0"
+
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与操作系统
+      placeholder: "例如 Chrome 版本号、Windows 11"
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: 截图或错误日志
+      description: 可拖入截图，或粘贴与问题有关的错误日志。

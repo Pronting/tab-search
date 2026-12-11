@@ -1,0 +1,32 @@
+name: 功能建议
+description: 提出新功能或改进现有功能的建议。
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景
+      description: 描述你想完成的操作，以及目前遇到的问题。
+    validations:
+      required: true
+
+  - type: textarea
+    id: requested-behavior
+    attributes:
+      label: 期望功能
+      description: 说明希望从哪里使用这项功能，以及操作后应看到的结果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-example
+    attributes:
+      label: 验收示例
+      description: 提供一组具体的输入、操作和预期结果，方便确认功能是否符合需求。
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 截图或参考资料
+      description: 可附上示意图、相关 Issue 或参考链接。
