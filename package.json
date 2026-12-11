@@ -1,6 +1,6 @@
 {
   "name": "tab-search",
-  "version": "4.0.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "test": "node test-extension.cjs"
