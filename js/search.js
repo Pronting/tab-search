@@ -9,6 +9,22 @@ function titleScore(title, query) {
   return (position === 0 ? 240 : 160) + 40 * coverage;
 }
 
+function splitKeywords(text) {
+  return text.split(/[\s._-]+/u).filter(Boolean);
+}
+
+function orderedTitleScore(title, keywords) {
+  if (keywords.length < 2) return 0;
+  const titleKeywords = splitKeywords(title.toLowerCase());
+  let nextKeyword = 0;
+  for (const keyword of titleKeywords) {
+    if (keyword !== keywords[nextKeyword]) continue;
+    nextKeyword++;
+    if (nextKeyword === keywords.length) return keywords.length / titleKeywords.length;
+  }
+  return 0;
+}
+
 function pinyinScore(title, query) {
   if (!/\p{Script=Han}/u.test(title)) return 0;
   const syllables = toPinyin(title.toLowerCase(), { toneType: 'none', type: 'array' });
@@ -34,6 +50,7 @@ export const BookmarkSearch = {
     const term = query.trim().toLowerCase().replace(/\s+/g, ' ');
     if (!term) return [];
     const pinyinTerm = term.replace(/ /g, '');
+    const keywords = splitKeywords(term);
     const [tree, settings] = await Promise.all([
       this.tree(), chrome.storage.local.get({ excludedFolders: [], pinyinEnabled: true })
     ]);
@@ -44,7 +61,8 @@ export const BookmarkSearch = {
       if (node.url) {
         const title = node.title || node.url;
         const textScore = titleScore(title, term) || (settings.pinyinEnabled ? pinyinScore(title, pinyinTerm) : 0);
-        const score = textScore + urlScore(node.url, term);
+        const primaryScore = textScore + urlScore(node.url, term);
+        const score = primaryScore || orderedTitleScore(title, keywords);
         if (score > 0) results.push({ title, url: node.url, score });
       } else if (node.children) {
         node.children.forEach(visit);

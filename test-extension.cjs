@@ -56,6 +56,19 @@ let context;
     await chrome.bookmarks.create({ title: 'Langchain + rag 全流程', url: 'https://example.com/sd-features' });
     await chrome.bookmarks.create({ title: 'Hello World', url: 'https://example.com/welcome' });
     await chrome.bookmarks.create({ title: '服务指南', url: 'https://example.com/help/hello-world' });
+    for (const [index, title] of [
+      'opc-dashboard-test',
+      'opc-dashboard-dev',
+      'opc-dashboard-testing',
+      'test-dashboard-opc',
+      'opcx-dashboard-test',
+      'OPC-TEST',
+      'opc-test 发布记录',
+      '开发环境 opc-test'
+    ].entries()) {
+      await chrome.bookmarks.create({ title, url: `https://example.com/bookmark/${index}` });
+    }
+    await chrome.bookmarks.create({ title: '运维入口', url: 'https://example.com/opc-test' });
     for (let index = 1; index <= 12; index++) {
       await chrome.bookmarks.create({ title: `GitLab 项目 ${index}`, url: `https://example.com/gitlab/projects/${index}` });
     }
@@ -108,6 +121,13 @@ let context;
   await search.fill('sdf');
   await page.getByText('没有找到书签。').waitFor();
   assert.equal(await resultLinks.count(), 0);
+  await search.fill('opc-test');
+  await page.getByRole('link', { name: 'OPC-TEST', exact: true }).waitFor();
+  assert.deepEqual(await resultTitles.allTextContents(), [
+    'OPC-TEST', 'opc-test 发布记录', '开发环境 opc-test', '运维入口', 'opc-dashboard-test'
+  ]);
+  await search.fill('opc test');
+  await page.getByRole('link', { name: 'opc-dashboard-test', exact: true }).waitFor();
   await search.fill('gitlab');
   await page.getByRole('link', { name: 'GitLab', exact: true }).waitFor();
   assert.equal(await resultLinks.first().textContent(), 'GitLab');
