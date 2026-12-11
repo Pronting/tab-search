@@ -28,13 +28,30 @@ function orderedTitleScore(title, keywords) {
 
 function pinyinScore(title, query) {
   if (!/\p{Script=Han}/u.test(title)) return 0;
-  const syllables = toPinyin(title.toLowerCase(), { toneType: 'none', type: 'array' });
-  const full = syllables.join('').replace(/\s+/g, '');
+  const syllables = toPinyin(title.toLowerCase(), { toneType: 'none', type: 'array' })
+    .map(part => part.replace(/\s+/g, ''))
+    .filter(Boolean);
+  const full = syllables.join('');
   if (full === query) return 100;
-  if (full.includes(query)) return 80;
-  const initials = syllables.map(part => part[0] || '').join('').replace(/\s+/g, '');
+
+  const boundaries = new Set([0]);
+  let end = 0;
+  for (const syllable of syllables) {
+    end += syllable.length;
+    boundaries.add(end);
+  }
+
+  let prefixMatch = false;
+  for (const start of boundaries) {
+    if (!full.startsWith(query, start)) continue;
+    if (boundaries.has(start + query.length)) return 80;
+    prefixMatch = true;
+  }
+
+  const initials = syllables.map(part => part[0]).join('');
   if (initials === query) return 60;
-  return initials.includes(query) ? 40 : 0;
+  if (initials.includes(query)) return 40;
+  return prefixMatch ? 20 : 0;
 }
 
 function urlSearchText(url, scope) {
@@ -49,7 +66,12 @@ function urlScore(url, query, scope) {
   if (!query) return 0;
   const normalized = urlSearchText(url, scope);
   if (normalized === query) return 400;
-  return normalized.includes(query) ? 8 : 0;
+  if (!normalized.includes(query)) return 0;
+
+  const hostname = new URL(url).hostname.toLowerCase().replace(/\.$/, '');
+  const fullDomainMatch = hostname === query || hostname.endsWith(`.${query}`) ||
+    hostname.split('.').includes(query);
+  return fullDomainMatch ? 320 : 8;
 }
 
 export const BookmarkSearch = {
@@ -73,14 +95,16 @@ export const BookmarkSearch = {
       if (node.url) {
         const title = node.title || '';
         const textScore = titleScore(title, term) || (settings.pinyinEnabled ? pinyinScore(title, pinyinTerm) : 0);
-        const primaryScore = textScore + urlScore(node.url, urlTerm, urlSearchScope);
-        const score = primaryScore || orderedTitleScore(title, keywords);
-        if (score > 0) results.push({ title: title || node.url, url: node.url, score });
+        const addressScore = urlScore(node.url, urlTerm, urlSearchScope);
+        const score = Math.max(textScore, addressScore) || orderedTitleScore(title, keywords);
+        const secondaryScore = Math.min(textScore, addressScore);
+        if (score > 0) results.push({ title: title || node.url, url: node.url, score, secondaryScore });
       } else if (node.children) {
         node.children.forEach(visit);
       }
     }
     tree.forEach(visit);
-    return results.sort((first, second) => second.score - first.score).map(({ title, url }) => ({ title, url }));
+    return results.sort((first, second) => second.score - first.score || second.secondaryScore - first.secondaryScore)
+      .map(({ title, url }) => ({ title, url }));
   }
 };
