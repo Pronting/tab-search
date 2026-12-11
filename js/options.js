@@ -1,20 +1,28 @@
 import { themePreference } from './theme.js';
+import { searchDefaults } from './search-settings.js';
 
 const [tree, settings, theme] = await Promise.all([
   chrome.bookmarks.getTree(),
-  chrome.storage.local.get({ excludedFolders: [], pinyinEnabled: true, popupFontSize: 16 }),
+  chrome.storage.local.get({ ...searchDefaults, popupFontSize: 16 }),
   themePreference
 ]);
 const excluded = new Set(settings.excludedFolders);
 const folders = document.querySelector('#folders');
 const status = document.querySelector('#save-status');
 const pinyinEnabled = document.querySelector('#pinyin-enabled');
+const urlSearchEnabled = document.querySelector('#url-search-enabled');
+const urlSearchScope = document.querySelector('#url-search-scope');
+const urlScopeRow = document.querySelector('#url-scope-row');
 const fontSize = document.querySelector('#popup-font-size');
 const themeChoice = document.querySelector('#theme-choice');
 themeChoice.value = theme;
 themeChoice.disabled = false;
 pinyinEnabled.checked = settings.pinyinEnabled;
 pinyinEnabled.disabled = false;
+urlSearchEnabled.checked = settings.urlSearchEnabled;
+urlSearchEnabled.disabled = false;
+urlSearchScope.value = settings.urlSearchScope;
+urlScopeRow.hidden = !urlSearchEnabled.checked;
 fontSize.valueAsNumber = settings.popupFontSize;
 fontSize.disabled = false;
 
@@ -80,6 +88,11 @@ async function saveSettings(values) {
 
 themeChoice.addEventListener('change', () => saveSettings({ theme: themeChoice.value }));
 pinyinEnabled.addEventListener('change', () => saveSettings({ pinyinEnabled: pinyinEnabled.checked }));
+urlSearchEnabled.addEventListener('change', () => {
+  urlScopeRow.hidden = !urlSearchEnabled.checked;
+  return saveSettings({ urlSearchEnabled: urlSearchEnabled.checked });
+});
+urlSearchScope.addEventListener('change', () => saveSettings({ urlSearchScope: urlSearchScope.value }));
 fontSize.addEventListener('change', () => {
   if (fontSize.reportValidity()) return saveSettings({ popupFontSize: fontSize.valueAsNumber });
 });

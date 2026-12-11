@@ -1,4 +1,5 @@
 import { pinyin as toPinyin } from '../node_modules/pinyin-pro/dist/esm/index.mjs';
+import { searchDefaults } from './search-settings.js';
 
 function titleScore(title, query) {
   const normalized = title.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -36,8 +37,17 @@ function pinyinScore(title, query) {
   return initials.includes(query) ? 40 : 0;
 }
 
-function urlScore(url, query) {
-  const normalized = url.toLowerCase();
+function urlSearchText(url, scope) {
+  if (!URL.canParse(url)) return '';
+  const { hostname, pathname, search, hash } = new URL(url);
+  if (!hostname) return '';
+  const text = scope === 'domain-uri' ? hostname + pathname + search + hash : hostname;
+  return text.toLowerCase();
+}
+
+function urlScore(url, query, scope) {
+  if (!query) return 0;
+  const normalized = urlSearchText(url, scope);
   if (normalized === query) return 400;
   return normalized.includes(query) ? 8 : 0;
 }
@@ -52,18 +62,20 @@ export const BookmarkSearch = {
     const pinyinTerm = term.replace(/ /g, '');
     const keywords = splitKeywords(term);
     const [tree, settings] = await Promise.all([
-      this.tree(), chrome.storage.local.get({ excludedFolders: [], pinyinEnabled: true })
+      this.tree(), chrome.storage.local.get(searchDefaults)
     ]);
     const excluded = new Set(settings.excludedFolders);
+    const { urlSearchEnabled, urlSearchScope } = settings;
+    const urlTerm = urlSearchEnabled ? urlSearchText(query.trim(), urlSearchScope) || term : '';
     const results = [];
     function visit(node) {
       if (excluded.has(node.id)) return;
       if (node.url) {
-        const title = node.title || node.url;
+        const title = node.title || '';
         const textScore = titleScore(title, term) || (settings.pinyinEnabled ? pinyinScore(title, pinyinTerm) : 0);
-        const primaryScore = textScore + urlScore(node.url, term);
+        const primaryScore = textScore + urlScore(node.url, urlTerm, urlSearchScope);
         const score = primaryScore || orderedTitleScore(title, keywords);
-        if (score > 0) results.push({ title, url: node.url, score });
+        if (score > 0) results.push({ title: title || node.url, url: node.url, score });
       } else if (node.children) {
         node.children.forEach(visit);
       }

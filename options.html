@@ -25,9 +25,21 @@
         <span class="setting-label" id="pinyin-label">拼音搜索</span>
         <span id="pinyin-description">用全拼或首字母查找中文书签</span>
       </span>
-      <input id="pinyin-enabled" type="checkbox" role="switch" disabled checked
+      <input class="setting-switch" id="pinyin-enabled" type="checkbox" role="switch" disabled checked
         aria-labelledby="pinyin-label" aria-describedby="pinyin-description">
     </label>
+    <label class="setting-row">
+      <span class="setting-label">网址搜索</span>
+      <input class="setting-switch" id="url-search-enabled" type="checkbox" role="switch"
+        aria-controls="url-scope-row" disabled>
+    </label>
+    <div class="setting-row setting-row-nested" id="url-scope-row" hidden>
+      <label class="setting-label" for="url-search-scope">检索范围</label>
+      <select id="url-search-scope">
+        <option value="domain">仅域名</option>
+        <option value="domain-uri">域名 + URI</option>
+      </select>
+    </div>
     <div class="setting-row">
       <label class="setting-label" for="popup-font-size">弹窗字号</label>
       <div class="size-control">

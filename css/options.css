@@ -32,10 +32,11 @@ p { margin: 0; color: var(--muted); }
 }
 
 .setting-row:hover { background: var(--hover); }
+.setting-row-nested { padding-inline-start: clamp(30px, 8vw, 42px); }
 .setting-label { display: block; font-size: 15px; font-weight: 600; }
 #pinyin-description { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 
-#pinyin-enabled {
+.setting-switch {
   appearance: none;
   box-sizing: border-box;
   display: flex;
@@ -50,7 +51,7 @@ p { margin: 0; color: var(--muted); }
   cursor: pointer;
 }
 
-#pinyin-enabled::before {
+.setting-switch::before {
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -58,9 +59,9 @@ p { margin: 0; color: var(--muted); }
   content: "";
 }
 
-#pinyin-enabled:checked { border-color: var(--accent); background: var(--accent); }
-#pinyin-enabled:checked::before { transform: translateX(16px); background: var(--surface); }
-#pinyin-enabled:disabled { opacity: 0.6; }
+.setting-switch:checked { border-color: var(--accent); background: var(--accent); }
+.setting-switch:checked::before { transform: translateX(16px); background: var(--surface); }
+.setting-switch:disabled { opacity: 0.6; }
 
 .size-control {
   display: flex;
@@ -70,7 +71,8 @@ p { margin: 0; color: var(--muted); }
 }
 
 #popup-font-size,
-#theme-choice {
+#theme-choice,
+#url-search-scope {
   box-sizing: border-box;
   padding: 5px 7px;
   border: 1px solid var(--field-edge);
@@ -81,7 +83,8 @@ p { margin: 0; color: var(--muted); }
 }
 
 #popup-font-size { width: 4em; }
-#theme-choice { min-width: 5.5em; cursor: pointer; }
+#theme-choice,
+#url-search-scope { min-width: 5.5em; cursor: pointer; }
 
 .folder-heading { padding: 16px clamp(16px, 5vw, 24px) 0; }
 .folder-heading h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
